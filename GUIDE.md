@@ -264,7 +264,7 @@ databricks bundle deploy --profile fe-vm-serverless-sandbox-tjmjb6
 
 # アプリ再デプロイ（コード変更時）
 databricks apps deploy maintenance-control-tower \
-  --source-code-path /Workspace/Users/yunyi.yao@databricks.com/.bundle/predictive-maintenance-demo/dev/files/app \
+  --source-code-path /Workspace/Users/<your-email>/.bundle/predictive-maintenance-demo/dev/files/app \
   --profile fe-vm-serverless-sandbox-tjmjb6
 
 # ブラウザでアクセス

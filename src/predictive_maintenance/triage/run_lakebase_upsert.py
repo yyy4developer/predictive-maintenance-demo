@@ -14,7 +14,7 @@ token = dbutils.notebook.entry_point.getDbutils().notebook().getContext().apiTok
 
 LAKEBASE_HOST = "ep-snowy-darkness-d1ejamyg.database.us-west-2.cloud.databricks.com"
 LAKEBASE_DB = "databricks_postgres"
-LAKEBASE_USER = "yunyi.yao@databricks.com"
+LAKEBASE_USER = spark.sql("SELECT current_user()").collect()[0][0]
 
 conn_string = f"postgresql://{LAKEBASE_USER}:{token}@{LAKEBASE_HOST}:5432/{LAKEBASE_DB}?sslmode=require"
 
