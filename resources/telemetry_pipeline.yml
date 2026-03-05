@@ -1,0 +1,22 @@
+resources:
+  pipelines:
+    telemetry_pipeline:
+      name: "predictive-maintenance-telemetry"
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      serverless: true
+      continuous: false
+      development: true
+      configuration:
+        volume_path: "/Volumes/${var.catalog}/${var.schema}/raw_data"
+      libraries:
+        - file:
+            path: ../src/predictive_maintenance/pipeline/ingest_sensor_readings.py
+        - file:
+            path: ../src/predictive_maintenance/pipeline/ingest_maintenance_logs.py
+        - file:
+            path: ../src/predictive_maintenance/pipeline/silver_sensor_readings.py
+        - file:
+            path: ../src/predictive_maintenance/pipeline/silver_maintenance_logs.py
+        - file:
+            path: ../src/predictive_maintenance/pipeline/gold_asset_health.py

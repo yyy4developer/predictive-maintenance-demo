@@ -1,0 +1,19 @@
+resources:
+  apps:
+    maintenance_control_tower:
+      name: "maintenance-control-tower"
+      description: "Maintenance Control Tower - Asset health monitoring and AI-powered repair planning"
+      source_code_path: ../app
+      config:
+        command:
+          - python
+          - app.py
+        env:
+          - name: CATALOG
+            value: serverless_sandbox_tjmjb6_yao_catalog
+          - name: SCHEMA
+            value: predictive_maintenance
+          - name: SERVING_ENDPOINT
+            value: databricks-meta-llama-3-3-70b-instruct
+          - name: WAREHOUSE_ID
+            value: fbf839b7f79a5d11

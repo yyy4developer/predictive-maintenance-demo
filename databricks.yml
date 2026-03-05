@@ -1,0 +1,21 @@
+bundle:
+  name: predictive-maintenance-demo
+
+variables:
+  catalog:
+    description: "Unity Catalog catalog name"
+    default: "serverless_sandbox_tjmjb6_yao_catalog"
+  schema:
+    description: "Unity Catalog schema name"
+    default: "predictive_maintenance"
+
+include:
+  - resources/*.yml
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://fe-sandbox-serverless-sandbox-tjmjb6-yao.cloud.databricks.com
+      profile: fe-vm-serverless-sandbox-tjmjb6

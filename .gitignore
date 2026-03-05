@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+dist/
+*.egg-info/
+.databricks/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+*.csv
+*.json
+!fixtures/*.csv
+!fixtures/*.json
+!src/predictive_maintenance/genie/genie_config.json
+.env
