@@ -11,17 +11,38 @@ from openai import OpenAI
 # =============================================================================
 _host = os.getenv("DATABRICKS_HOST", "")
 DATABRICKS_HOST = _host if _host.startswith("https://") else f"https://{_host}" if _host else ""
-DATABRICKS_TOKEN = os.getenv("DATABRICKS_TOKEN", "")
 CATALOG = os.getenv("CATALOG", "serverless_sandbox_tjmjb6_yao_catalog")
 SCHEMA = os.getenv("SCHEMA", "predictive_maintenance")
 SERVING_ENDPOINT = os.getenv("SERVING_ENDPOINT", "databricks-meta-llama-3-3-70b-instruct")
 WAREHOUSE_ID = os.getenv("WAREHOUSE_ID", "fbf839b7f79a5d11")
 
-# Foundation Model API client
-client = OpenAI(
-    api_key=DATABRICKS_TOKEN,
-    base_url=f"{DATABRICKS_HOST}/serving-endpoints",
-)
+
+def _get_token():
+    """Get auth token - try DATABRICKS_TOKEN first, then SP OAuth."""
+    token = os.getenv("DATABRICKS_TOKEN", "")
+    if token:
+        return token
+    sp_id = os.getenv("DATABRICKS_CLIENT_ID", "")
+    sp_secret = os.getenv("DATABRICKS_CLIENT_SECRET", "")
+    if sp_id and sp_secret:
+        resp = requests.post(
+            f"{DATABRICKS_HOST}/oidc/v1/token",
+            data={"grant_type": "client_credentials", "scope": "all-apis"},
+            auth=(sp_id, sp_secret),
+        )
+        return resp.json().get("access_token", "")
+    return ""
+
+
+# Foundation Model API client (lazy init to use fresh token)
+_client = None
+
+
+def get_ai_client():
+    global _client
+    _client = OpenAI(api_key=_get_token(), base_url=f"{DATABRICKS_HOST}/serving-endpoints")
+    return _client
+
 
 app = Flask(__name__)
 
@@ -31,8 +52,9 @@ app = Flask(__name__)
 # =============================================================================
 def run_sql(statement):
     """Execute SQL via the Databricks SQL Statements API."""
+    token = _get_token()
     url = f"{DATABRICKS_HOST}/api/2.0/sql/statements"
-    headers = {"Authorization": f"Bearer {DATABRICKS_TOKEN}"}
+    headers = {"Authorization": f"Bearer {token}"}
     payload = {"warehouse_id": WAREHOUSE_ID, "statement": statement, "wait_timeout": "30s"}
     resp = requests.post(url, json=payload, headers=headers)
     data = resp.json()
@@ -97,7 +119,7 @@ def chat_with_ai(message, history, asset_context=""):
     messages.append({"role": "user", "content": message})
 
     try:
-        response = client.chat.completions.create(
+        response = get_ai_client().chat.completions.create(
             model=SERVING_ENDPOINT, messages=messages, max_tokens=1024, temperature=0.7,
         )
         return response.choices[0].message.content
