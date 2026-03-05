@@ -20,10 +20,10 @@ client = OpenAI(api_key=token, base_url=f"https://{host}/serving-endpoints")
 # Fetch recent sensor readings with Z-scores from silver layer
 recent_sensors = spark.sql(f"""
     SELECT asset_id, production_line, vibration, temperature,
-           vibration_zscore, temperature_zscore, reading_timestamp
+           vibration_zscore, temperature_zscore, `timestamp`
     FROM {CATALOG}.{SCHEMA}.silver_sensor_readings
-    WHERE reading_timestamp >= current_timestamp() - INTERVAL 24 HOURS
-    ORDER BY reading_timestamp DESC
+    ORDER BY `timestamp` DESC
+    LIMIT 5000
 """).collect()
 
 print(f"Fetched {len(recent_sensors)} recent sensor readings")
