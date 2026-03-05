@@ -1,0 +1,19 @@
+resources:
+  jobs:
+    risk_agent_job:
+      name: "predictive-maintenance-risk-agent"
+      tasks:
+        - task_key: detect_anomalies_and_assess_risk
+          notebook_task:
+            notebook_path: ../src/predictive_maintenance/evaluate/run_risk_agent.py
+            source: WORKSPACE
+          environment_key: default
+      job_clusters: []
+      queue:
+        enabled: true
+      environments:
+        - environment_key: default
+          spec:
+            client: "1"
+            dependencies:
+              - openai

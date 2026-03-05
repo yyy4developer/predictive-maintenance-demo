@@ -1,0 +1,32 @@
+resources:
+  jobs:
+    maintenance_data_job:
+      name: "predictive-maintenance-data-refresh"
+      tasks:
+        - task_key: generate_and_upload_data
+          spark_python_task:
+            python_file: ../src/predictive_maintenance/simulate/upload_to_volume.py
+            source: WORKSPACE
+          environment_key: default
+        - task_key: run_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.telemetry_pipeline.id}
+            full_refresh: false
+          depends_on:
+            - task_key: generate_and_upload_data
+        - task_key: upsert_to_lakebase
+          notebook_task:
+            notebook_path: ../src/predictive_maintenance/triage/run_lakebase_upsert.py
+            source: WORKSPACE
+          depends_on:
+            - task_key: run_pipeline
+          environment_key: default
+      job_clusters: []
+      queue:
+        enabled: true
+      environments:
+        - environment_key: default
+          spec:
+            client: "1"
+            dependencies:
+              - psycopg[binary]
